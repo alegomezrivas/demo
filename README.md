@@ -1,13 +1,21 @@
 # Stark Showcase
 
+[![CI](https://github.com/alegomezrivas/demo/actions/workflows/ci.yml/badge.svg)](https://github.com/alegomezrivas/demo/actions/workflows/ci.yml) [![Backend CI](https://github.com/alegomezrivas/demo/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/alegomezrivas/demo/actions/workflows/backend-ci.yml)
+
 **English** · [Español](README.es.md)
 
 Flutter app (Android and iOS) built as a portfolio piece. It demonstrates Clean Architecture, Stacked,
 GoRouter, reactive forms, network security and thorough unit testing.
-Identifier: `com.softstark.demo`. The backend is a Dio mock until a real API exists.
+Identifier: `com.softstark.demo`. It runs against an in-app Dio mock or the Node.js backend in [`backend/`](backend/README.md).
 
 > Status: **Phase 5** (final review). Full plan in [`CLAUDE.md`](CLAUDE.md); before publishing, follow the
 > [release checklist](docs/RELEASE_CHECKLIST.md).
+
+## How it was built
+
+Built with [Claude Code](https://claude.com/claude-code) as a coding agent. The architecture, code style, testing and
+security rules it works against are in [`AGENTS.md`](AGENTS.md) and [`.claude/rules/`](.claude/rules), and every change
+goes through a pull request and CI.
 
 ## Requirements
 
@@ -215,9 +223,9 @@ and manually (*workflow_dispatch*). It uses the Flutter version from `.fvmrc`.
 | `android-release-build` | Builds an **unsigned** `appbundle` with R8 and `--obfuscate` using `config/prod.example.json`, to catch minification breakage early. Uploads the symbols as an artifact. |
 | `ios-release-build` | Only on pushes to `master` and manual runs (pull requests do not start it). On a **macOS** runner: `flutter build ios --release --no-codesign --obfuscate` with `config/prod.example.json`, to check that the iOS project, the Pods and obfuscation build without certificates. Uploads the symbols as an artifact. |
 
-The Android and iOS jobs could not be run in the development environment (no Android SDK or Xcode):
+Both release builds pass in CI (unsigned). Notes on these jobs:
 
-- Android: if it fails the first time because of some plugin's R8 rules, add the required `-keep` rules to
+- Android: if a build fails because of some plugin's R8 rules, add the required `-keep` rules to
   `android/app/proguard-rules.pro`.
 - iOS: there is no versioned `ios/Podfile` (Flutter generates it during the build). After the first build on a Mac,
   commit `ios/Podfile` and `ios/Podfile.lock` so the Pods are reproducible.
@@ -236,8 +244,8 @@ To reproduce the coverage gate locally: `fvm flutter test --coverage && tool/che
   guarantee. Anything stronger needs attestation (Play Integrity / App Attest).
 - **Biometric setting** in `shared_preferences`: it can be modified on a rooted device; it only protects against
   casual use.
-- **Android/iOS builds could not be compiled** in the development environment (no Android SDK or Xcode): a smoke
-  test of a release build with R8 and obfuscation is still missing (see `docs/RELEASE_CHECKLIST.md`).
+- **Release builds are compiled in CI but not run on devices**: a smoke test of a release build with R8 and
+  obfuscation is still missing (see `docs/RELEASE_CHECKLIST.md`).
 - Native plugin tests use *mocks*: validate them on real devices.
 - **Sign-up on a public backend**: the confirmation code is fixed and documented, so anyone can register on a public
   instance; data is in memory (`backend/README.md`). A real e-mail provider is a future improvement behind

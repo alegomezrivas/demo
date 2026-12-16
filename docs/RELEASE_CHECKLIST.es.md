@@ -91,4 +91,4 @@ fvm flutter build ipa --release --obfuscate \
 - La detección de root/jailbreak es evitable; con `ROOT_POLICY=warn` un fallo de la detección se ignora y con `block` se trata como dispositivo no confiable.
 - El ajuste de confirmación biométrica vive en `shared_preferences` y puede alterarse en un dispositivo con root.
 - Las integraciones nativas (biometría, protección de pantalla, detección de root) están probadas con *mocks*; hay que validarlas en dispositivos reales.
-- No hay build de Android/iOS verificado en el entorno de desarrollo (sin Android SDK ni Xcode).
+- Los builds de release compilan en la CI (sin firmar), pero ninguno se ha verificado en un dispositivo real.
